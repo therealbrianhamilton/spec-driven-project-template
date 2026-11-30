@@ -9,8 +9,8 @@ make new screens quick to build consistently.
 - Read this file before any user-facing work.
 - Use only the values below. Never hard-code a new font, color, size, or component style; if
   something is missing, decide it and add it here in the same change.
-- `TBD` means *not decided yet*. Ask the stakeholder (the Product agent does this in its
-  interview) instead of guessing, then record the answer here.
+- `TBD` means *not decided yet*. Ask the project owner (the project-start interview in
+  [CLAUDE.md](CLAUDE.md) covers look and feel) instead of guessing, then record the answer here.
 - Every change to a decision gets a line in the Decision log at the bottom.
 - **Accessibility is not optional:** everything user-facing meets **WCAG 2.2 Level AA**, the
   standard ADA compliance is measured against. It is the one section below that is already

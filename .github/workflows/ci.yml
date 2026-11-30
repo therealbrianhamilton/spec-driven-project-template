@@ -17,7 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install ruff
+      # Pinned so a new ruff release can't turn CI red without a code change. Bump on purpose.
+      - run: pip install ruff==0.16.8
       - run: ruff check .
       - run: python -m unittest discover -s tests -t . -v
 

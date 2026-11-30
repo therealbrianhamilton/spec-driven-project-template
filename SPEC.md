@@ -21,7 +21,7 @@ tests that verify it.
 1. [Purpose](#1-purpose): [goals](#goals) · [non-goals](#non-goals)
 2. [Actors](#2-actors)
 3. [Core flows](#3-core-flows)
-4. [Requirements](#4-requirements): [greeting](#41-greeting)
+4. [Requirements](#4-requirements): [greeting](#41-greeting) · [docs](#42-docs)
 5. [Security and privacy](#5-security-and-privacy)
 6. [Non-functional requirements](#6-non-functional-requirements)
 7. [Known gaps and open questions](#7-known-gaps-and-open-questions)
@@ -55,9 +55,10 @@ Things this project deliberately will not do. Writing these down stops scope cre
 
 ## 3. Core flows
 
-1. The user runs the program with a name.
-2. The program prints a greeting.
-3. If the name is blank, the program prints an error and exits without a greeting.
+1. The user runs the program with a name ([`EX-3`](#41-greeting)).
+2. The program prints a greeting ([`EX-1`](#41-greeting)).
+3. If the name is missing or blank, the program prints an error and exits without a greeting
+   ([`EX-2`](#41-greeting), [`EX-3`](#41-greeting)).
 
 ## 4. Requirements
 
@@ -72,6 +73,27 @@ only the happy path. Name the test that verifies it; a requirement with no test 
 - **EX-2 Blank names are refused.** `greet("")` and `greet("   ")` must raise `ValueError`
   and must not return a greeting.
   Verified by: [`test_greeting`](tests/test_greeting.py).
+- **EX-3 The command line greets or explains.** `python -m src Ada` must print `Hello, Ada!`
+  and exit with status 0. A missing or blank name must print a one-line error to standard
+  error, with no stack trace and no greeting, and exit with status 2.
+  Verified by: [`test_greeting`](tests/test_greeting.py).
+
+### 4.2 Docs
+
+These keep the spec usable as the source of truth. Keep them when you delete the example.
+
+- **DOC-1 Requirement IDs are unique and traced.** Every requirement ID in this file must be
+  defined once, every ID that [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) cites must be
+  defined here, and every requirement must have a "Verified by:" line naming its tests (or,
+  when no unit test is possible, how it is checked).
+  Verified by: [`test_spec_docs`](tests/test_spec_docs.py).
+- **DOC-2 Links resolve.** Every relative link in the repo's docs, including `#section`
+  anchors, must point to a file and heading that exist.
+  Verified by: [`test_spec_docs`](tests/test_spec_docs.py).
+- **DOC-3 Repo files are linked, every time.** Every mention of one of this repo's docs, test
+  modules or source files in the docs must be a link, and no link may sit inside code
+  formatting (where it renders as plain text).
+  Verified by: [`test_spec_docs`](tests/test_spec_docs.py).
 
 ## 5. Security and privacy
 
@@ -89,7 +111,8 @@ only the happy path. Name the test that verifies it; a requirement with no test 
   [DESIGN.md](DESIGN.md). Delete this line if the project has no user interface.
 - **Cost:** the project must run without paid services unless a requirement says otherwise.
 - **Platforms:** the project runs on Windows, macOS and Linux with the versions listed in
-  [README.md](README.md).
+  [README.md](README.md). CI checks Linux only; code avoids OS-specific paths and shell calls
+  so the other platforms keep working.
 
 ## 7. Known gaps and open questions
 

@@ -13,7 +13,8 @@ change [SPEC.md](SPEC.md) first.
 Quick reference (details are in [CLAUDE.md](CLAUDE.md)):
 
 - Lint: `python -m ruff check .`
-- Tests: `python -m unittest discover -s tests -t .`
+- Tests: `python -m unittest discover -s tests -t .` (both must pass before every commit)
+- New project: interview the user and draft [SPEC.md](SPEC.md) before any code.
 - Never merge, force-push or skip hooks. Humans merge.
 - No secrets or personal data in code, tests or git history. Runtime output goes in `data/`.
 - Visual design decisions live in [DESIGN.md](DESIGN.md); read it before any UI work.
