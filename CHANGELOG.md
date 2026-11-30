@@ -3,6 +3,14 @@
 Newest first. Every change gets a dated entry: what changed and why. Changes that alter behavior
 also change [SPEC.md](SPEC.md); docs-only changes and refactors are recorded only here.
 
+## 2026-11-30 (verified-by check fix)
+
+- **Fixed** the [docs test](tests/test_spec_docs.py)'s "Verified by:" check: it now needs
+  the phrase at the start of a line in the requirement, not anywhere in its text. **Why:**
+  `DOC-1`'s own wording quotes "Verified by:", so `DOC-1` would have passed with its real
+  "Verified by:" line deleted. Found while bringing the same check over to agentic-sdlc. No
+  requirement changed: this makes the test match what `DOC-1` already says.
+
 ## 2026-11-30 (handoff readiness)
 
 - **Renamed** the project and repo to spec-driven-project-template. **Why:** the name says what
