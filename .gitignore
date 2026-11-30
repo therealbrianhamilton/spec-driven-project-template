@@ -1,0 +1,13 @@
+# Runtime state, personal data, reports: never committed (may hold sensitive text).
+data/
+# Local settings and secrets.
+.env*
+config.local.*
+# Python and tooling caches.
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ruff_cache/
+.coverage
+htmlcov/
