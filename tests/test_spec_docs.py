@@ -16,6 +16,9 @@ DOCS = [SPEC, ARCHITECTURE, ROOT / "docs" / "GUIDE.md"] + [
 REQUIREMENT = re.compile(r"\*\*([A-Z]+-\d+)\b")
 # A requirement's definition: its bullet line plus indented continuation lines.
 REQUIREMENT_BLOCK = re.compile(r"^- \*\*([A-Z]+-\d+)\b.*(?:\n[ \t]+\S.*)*", re.MULTILINE)
+# Its own "Verified by:" line, at the start of a continuation line, so a requirement whose
+# text merely quotes the phrase (as DOC-1 does) doesn't count as verified.
+VERIFIED_LINE = re.compile(r"^[ \t]+Verified by:", re.MULTILINE)
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
 FENCE = re.compile(r"^\s*(```|~~~)")
@@ -73,7 +76,7 @@ class SpecDocsTests(unittest.TestCase):
 
     def test_every_requirement_names_how_it_is_verified(self):
         blocks = REQUIREMENT_BLOCK.finditer(text(SPEC))
-        untraced = [m.group(1) for m in blocks if "Verified by:" not in m.group(0)]
+        untraced = [m.group(1) for m in blocks if not VERIFIED_LINE.search(m.group(0))]
         self.assertEqual(untraced, [], "requirements without a 'Verified by:' line")
 
     def test_ids_cited_in_architecture_exist_in_the_spec(self):
