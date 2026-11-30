@@ -1,6 +1,7 @@
-"""The docs stay usable as the source of truth and easy to navigate: requirement IDs are
-unique, every test module the docs cite exists, every relative link (and #section) resolves,
-and every mention of a repo doc or test module is a link."""
+"""DOC-1 to DOC-3 in SPEC.md: the docs stay usable as the source of truth and easy to
+navigate. Requirement IDs are unique and each names its tests, every test module the docs cite
+exists, every relative link (and #section) resolves, every mention of a repo doc, test module
+or source file is a link, and no link is trapped inside code formatting."""
 
 import re
 import unittest
@@ -9,15 +10,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / "SPEC.md"
 ARCHITECTURE = ROOT / "docs" / "ARCHITECTURE.md"
-DOCS = [SPEC, ARCHITECTURE] + [ROOT / name for name in
-                               ("README.md", "CLAUDE.md", "AGENTS.md", "DESIGN.md", "CHANGELOG.md")]
+DOCS = [SPEC, ARCHITECTURE, ROOT / "docs" / "GUIDE.md"] + [
+    ROOT / name for name in ("README.md", "CLAUDE.md", "AGENTS.md", "DESIGN.md", "CHANGELOG.md")]
 # A requirement is defined in bold: **EX-1** or **SEC-1 Short title.**
 REQUIREMENT = re.compile(r"\*\*([A-Z]+-\d+)\b")
+# A requirement's definition: its bullet line plus indented continuation lines.
+REQUIREMENT_BLOCK = re.compile(r"^- \*\*([A-Z]+-\d+)\b.*(?:\n[ \t]+\S.*)*", re.MULTILINE)
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+CODE_SPAN = re.compile(r"(`+)(.+?)\1")
 FENCE = re.compile(r"^\s*(```|~~~)")
-# Things that must be links when mentioned: this repo's docs and test modules.
+# Things that must be links when mentioned: this repo's docs, test modules and source files.
 MENTION = re.compile(r"(?<![\w/.-])((?:docs/)?(?:SPEC|README|CHANGELOG|CLAUDE|AGENTS|DESIGN|"
-                     r"ARCHITECTURE)\.md|test_\w+)(?![\w/-])")
+                     r"ARCHITECTURE|GUIDE)\.md|test_\w+|src/[\w./-]*\w)(?![\w/-])")
 
 
 def text(path: Path) -> str:
@@ -53,8 +57,12 @@ def anchors(path: Path) -> set[str]:
 
 
 def is_cited(ref: str) -> bool:
-    """Only test modules that exist in this repo must be linked."""
-    return ref.startswith("test_") and (ROOT / "tests" / f"{ref}.py").is_file()
+    """Only names that exist in this repo must be linked (`test_stub` in prose isn't a module)."""
+    if ref.startswith("test_"):
+        return (ROOT / "tests" / f"{ref}.py").is_file()
+    if ref.startswith("src/"):
+        return (ROOT / ref).exists()
+    return True
 
 
 class SpecDocsTests(unittest.TestCase):
@@ -62,6 +70,11 @@ class SpecDocsTests(unittest.TestCase):
         ids = REQUIREMENT.findall(text(SPEC))
         self.assertTrue(ids)
         self.assertEqual(sorted(i for i in set(ids) if ids.count(i) > 1), [])
+
+    def test_every_requirement_names_how_it_is_verified(self):
+        blocks = REQUIREMENT_BLOCK.finditer(text(SPEC))
+        untraced = [m.group(1) for m in blocks if "Verified by:" not in m.group(0)]
+        self.assertEqual(untraced, [], "requirements without a 'Verified by:' line")
 
     def test_ids_cited_in_architecture_exist_in_the_spec(self):
         defined = set(REQUIREMENT.findall(text(SPEC)))
@@ -99,11 +112,13 @@ class SpecDocsTests(unittest.TestCase):
                         self.fail(f"{doc.name}:{n} mentions {ref} without linking it")
 
     def test_no_link_is_trapped_inside_code_formatting(self):
-        # `[`x`](y)` renders as literal text, not a link.
+        # `[`x`](y)` and `[x](y)` both render as literal text, not a link.
         for doc in DOCS:
             for n, line in prose_lines(doc):
+                spans = [m.group(2) for m in CODE_SPAN.finditer(line)]
                 with self.subTest(doc=doc.name, line=n):
                     self.assertNotRegex(line, r"`\[`")
+                    self.assertEqual([s for s in spans if LINK.search(s)], [])
 
 
 if __name__ == "__main__":
